@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eco Chatbot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef6f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    #chat-container {
+      width: 480px;
+      height: 600px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #chat-box {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .message {
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 5px;
+      white-space: pre-line;
+    }
+    .user {
+      background: #d1e7dd;
+      align-self: flex-end;
+    }
+    .bot {
+      background: #f8d7da;
+      align-self: flex-start;
+    }
+    #input-area {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #ccc;
+      padding: 8px;
+      gap: 8px;
+    }
+    label {
+      font-weight: bold;
+    }
+    select {
+      flex: 1;
+      padding: 6px;
+    }
+    #send-btn {
+      padding: 8px 12px;
+      background: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    #send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div id="chat-container">
+    <div id="chat-box"></div>
+    <div id="input-area">
+      <label for="item-select">Item to be reused :</label>
+      <select id="item-select">
+        <option value="">--Select an item--</option>
+
+        <optgroup label="Household Plastics">
+          <option value="Plastic bottle">Plastic Bottle</option>
+          <option value="Plastic straws">Plastic Straws</option>
+          <option value="Plastic cutlery">Plastic Cutlery</option>
+          <option value="Plastic buckets">Plastic Buckets (Cracked)</option>
+        </optgroup>
+
+        <optgroup label="Food & Packaging Waste">
+          <option value="Chip packets">Chip Packets</option>
+          <option value="Mixed-material food wrappers">Mixed Food Wrappers</option>
+          <option value="Juice pouches">Juice Pouches</option>
+          <option value="Disposable coffee cups">Disposable Coffee Cups</option>
+          <option value="Used aluminium foil">Used Aluminium Foil</option>
+          <option value="Candy wrappers">Candy Wrappers</option>
+          <option value="Bread bags">Bread Bags</option>
+          <option value="Milk pouches">Milk Pouches</option>
+          <option value="Tea bags">Tea Bags (Plastic Mesh)</option>
+          <option value="Coffee pods">Coffee Pods</option>
+        </optgroup>
+
+        <optgroup label="Medical & Hygiene Waste">
+          <option value="Used diapers">Used Diapers</option>
+          <option value="Sanitary napkins">Sanitary Napkins</option>
+          <option value="Used tissues">Used Tissues</option>
+          <option value="Wet wipes">Wet Wipes</option>
+          <option value="Expired medicines">Expired Medicines</option>
+        </optgroup>
+
+        <optgroup label="Electronics & Batteries">
+          <option value="Electronics">Electronics</option>
+          <option value="Battery">Battery</option>
+          <option value="Car batteries">Car Batteries</option>
+          <option value="Small lithium batteries">Small Lithium Batteries</option>
+          <option value="Old phones">Old Phones</option>
+          <option value="Wires and cables">Wires & Cables</option>
+        </optgroup>
+
+        <optgroup label="Textiles & Clothing">
+          <option value="Clothes">Clothes</option>
+          <option value="Synthetic clothing">Synthetic Clothing</option>
+          <option value="Old shoes">Old Shoes</option>
+          <option value="Mattresses">Mattresses</option>
+          <option value="Pillows">Pillows</option>
+        </optgroup>
+
+        <optgroup label="Glass, Ceramics & Metals">
+          <option value="Glass">Glass</option>
+          <option value="Mirrors">Mirrors</option>
+          <option value="Broken ceramics">Broken Ceramics</option>
+          <option value="Metal can">Metal Can</option>
+        </optgroup>
+      </select>
+      <button id="send-btn" disabled>Send</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chat-box");
+    const itemSelect = document.getElementById("item-select");
+    const sendBtn = document.getElementById("send-btn");
+
+    // Enable/disable Send based on selection
+    itemSelect.addEventListener("change", () => {
+      sendBtn.disabled = itemSelect.value === "";
+    });
+
+    // Knowledge base (keys are lowercase to match dropdown values)
+    const wasteGuide = {
+      // Household Plastics
+      "Plastic bottle": "• Rinse and recycle in PET bins.\n• Reuse as storage, planters, or DIY crafts.\n• Avoid landfill; plastics take centuries.\n• Donate extras to schools for projects.\n• Recycling saves energy and reduces ocean pollution.",
+      "Plastic straws": "• Not recyclable in most programs.\n• Reduce use; switch to metal or bamboo.\n• Reuse for crafts or plant supports.\n• Dispose in general waste if unavoidable.\n• Support straw-free policies.",
+      "Plastic cutlery": "• Hard to recycle; mixed plastics.\n• Wash and reuse when possible.\n• Switch to metal or compostable options.\n• Dispose in general waste if soiled.\n• Avoid buying single-use.",
+      "Plastic buckets": "• If cracked, reuse as planters or storage.\n• Check local recycling for rigid plastics.\n• Clean before recycling.\n• Repair with epoxy for extended life.\n• Avoid landfill when alternatives exist.",
+
+      // Food & Packaging
+      "Chip packets": "• Mixed plastic/foil; not recyclable.\n• Reduce consumption; choose paper packs.\n• Some brands run take-back programs.\n• Dispose in general waste.\n• Seek bulk options to cut waste.",
+      "Mixed-material food wrappers": "• Laminates are rarely recyclable.\n• Separate pure paper/plastic if possible.\n• Reduce single-serve purchases.\n• Dispose in general waste.\n• Prefer minimal or mono-material packaging.",
+      "Juice pouches": "• Foil+plastic; rarely recyclable.\n• Reuse for craft projects.\n• Check brand take-backs.\n• Dispose in general waste.\n• Choose bottled or fresh juice alternatives.",
+      "Disposable coffee cups": "• Plastic-lined; not widely recyclable.\n• Use reusable mugs.\n• Lids may be recyclable (check code).\n• Dispose cup in general waste.\n• Support cafes offering discounts for reusables.",
+      "Used aluminium foil": "• If clean, recycle with metals.\n• If greasy/contaminated, general waste.\n• Ball it up for recycling.\n• Prefer reusable lids/wraps.\n• Reduce single-use foil.",
+      "Candy wrappers": "• Multi-layer; not recyclable.\n• Choose bulk or paper alternatives.\n• Dispose in general waste.\n• Upcycle into crafts if desired.\n• Educate about packaging choices.",
+      "Bread bags": "• Soft plastics: check local drop-offs.\n• Clean and dry before recycling.\n• Reuse for storage.\n• If no program, general waste.\n• Prefer paper bags or boxes.",
+      "Milk pouches": "• Soft plastics: check store collection.\n• Rinse and dry to avoid contamination.\n• If unavailable, general waste.\n• Prefer bottles with recycling options.\n• Reduce single-use plastics.",
+      "Tea bags": "• Many contain plastic mesh.\n• Compost only if plastic-free.\n• Separate tea leaves for compost.\n• General waste if synthetic.\n• Choose loose leaf or compostable bags.",
+      "Coffee pods": "• Check brand recycling schemes.\n• Separate grounds for compost.\n• Pods often non-recyclable curbside.\n• Use reusable pods.\n• Reduce single-serve systems.",
+
+      // Medical & Hygiene
+      "Used diapers": "• Not recyclable.\n• Wrap securely before disposal.\n• General waste only.\n• Consider cloth alternatives.\n• Do not flush.",
+      "Sanitary napkins": "• Not recyclable.\n• Wrap in paper before disposal.\n• General waste only.\n• Explore reusable options.\n• Do not flush.",
+      "Used tissues": "• Compost if only used for clean spills.\n• If illness/contaminated, general waste.\n• Avoid recycling bins.\n• Decompose quickly in compost.\n• Reduce single-use where possible.",
+      "Wet wipes": "• Often plastic-based; not recyclable.\n• Do not flush.\n• Dispose in general waste.\n• Choose cloth/reusable alternatives.\n• Look for plastic-free certified wipes.",
+      "Expired medicines": "• Do not bin or flush.\n• Return to pharmacy for safe disposal.\n• Prevents water/soil contamination.\n• Keep in original packaging.\n• Follow local guidelines.",
+
+      // Electronics & Batteries
+      "Electronics": "• Take to certified e-waste centers.\n• Reuse parts for repairs.\n• Recover metals (copper, gold).\n• Prevent toxic pollution.\n• Never trash in household bins.",
+      "Battery": "• Drop at hazardous collection points.\n• Do not bin.\n• Reuse rechargeables fully.\n• Recycling recovers lithium/nickel.\n• Prevent leaks and fires.",
+      "Car batteries": "• Hazardous; return to auto shops.\n• High recycling value (lead/acid).\n• Prevent soil/water contamination.\n• Never dispose in household bins.\n• Exchange programs may offer discounts.",
+      "Small lithium batteries": "• Fire risk if damaged.\n• Store taped terminals.\n• Drop at e-waste/hazardous centers.\n• Recycle for lithium/cobalt.\n• Never place in general waste.",
+      "Old phones": "• Donate if functional.\n• Wipe data before donation.\n• Recycle at e-waste centers.\n• Metals/plastics recovery.\n• Avoid landfill toxins.",
+      "Wires and cables": "• Reuse or donate.\n• Recycle for copper recovery.\n• Bundle neatly for drop-off.\n• Avoid general waste.\n• Test and label if donating.",
+
+      // Textiles & Clothing
+      "Clothes": "• Donate wearable items.\n• Recycle textiles at centers.\n• Upcycle scraps into rags.\n• Avoid landfill.\n• Support repair/reuse culture.",
+      "Synthetic clothing": "• Donate if wearable.\n• Recycle at textile programs.\n• Wash in microfilter bags.\n• Avoid fast fashion.\n• Prefer durable, repairable items.",
+      "Old shoes": "• Donate if wearable.\n• Repair soles where possible.\n• Some programs recycle rubber.\n• As last resort, general waste.\n• Clean before donation.",
+      "Mattresses": "• Specialized recycling needed.\n• Donate if clean/usable.\n• Components (metal/foam) recoverable.\n• Check municipal programs.\n• Avoid dumping.",
+      "Pillows": "• Donate if clean.\n• Reuse filling for crafts.\n• Textile recycling programs.\n• As last resort, general waste.\n• Prefer durable options.",
+
+      // Glass, Ceramics & Metals
+      "Glass": "• Rinse and recycle in glass bins.\n• Reuse jars for storage.\n• Glass recycles endlessly.\n• Wrap broken glass before disposal.\n• Reduces raw material use.",
+      "Mirrors": "• Not recyclable with glass.\n• Reuse or donate if intact.\n• Wrap broken mirrors securely.\n• Dispose per local guidelines.\n• Seek creative reuse options.",
+      "Broken ceramics": "• Not recyclable curbside.\n• Reuse as drainage in planters.\n• Craft mosaics from pieces.\n• Wrap and dispose carefully.\n• Check construction debris policies.",
+      "Metal can": "• Rinse and recycle in metal bins.\n• Reuse for storage/crafts.\n• Metals recycle indefinitely.\n• Saves energy vs virgin metal.\n• Crush to save space."
+    };
+
+    function addMessage(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender);
+      msg.textContent = text || "⚠️ (No message)";
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function botReply(item) {
+      console.log("Selected item:", item); // Debug line
+      const reply = wasteGuide[item] || "⚠️ Sorry, I don’t have info on that item. Please check local waste guidelines.";
+      addMessage(reply, "bot");
+    }
+
+    sendBtn.addEventListener("click", () => {
+      const item = itemSelect.value;
+      if (item) {
+        addMessage(item, "user");
+        botReply(item);
+      } else {
+        addMessage("Please select an item first.", "bot");
+      }
+    });
+  </script>
+</body>
+</html>
